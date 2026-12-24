@@ -1342,6 +1342,25 @@ class CapyAppClient {
       ...record.modelDefault && typeof record.modelDefault === "object" ? { modelDefault: record.modelDefault } : {}
     };
   }
+  async sendJamMessage(jwt, orgId, jamId, input, signal) {
+    const model = { modelId: input.modelId };
+    if (input.reasoningMode)
+      model.reasoningMode = input.reasoningMode;
+    const body = {
+      text: input.text,
+      mentions: [],
+      delivery: input.delivery ?? "queue",
+      model,
+      clientKey: input.clientKey ?? randomUUID()
+    };
+    if (input.files && input.files.length > 0)
+      body.files = input.files;
+    await this.json(jwt, `/orgs/${encodeURIComponent(orgId)}/jams/${encodeURIComponent(jamId)}/message`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      ...signal ? { signal } : {}
+    }, {}, { maxRetries: MAX_429_RETRIES });
+  }
   async getJam(jwt, orgId, jamId, signal) {
     const body = await this.json(jwt, `/orgs/${encodeURIComponent(orgId)}/jams/${encodeURIComponent(jamId)}`, {
       method: "GET",
@@ -5366,11 +5385,14 @@ function parseJson(value) {
 // src/application/chat.ts
 var JWT_TTL_MS = 50000;
 var MAX_JWT_ENTRIES = 128;
+var MAX_THREAD_BINDINGS = 256;
+var THREAD_BINDING_TTL_MS = 24 * 60 * 60 * 1000;
 
 class ChatUseCase {
   options;
   jwtCache = new Map;
   jwtInflight = new Map;
+  threadBindings = new Map;
   constructor(options) {
     this.options = options;
   }
@@ -5380,6 +5402,9 @@ class ChatUseCase {
     const prompt = buildPrompt(request.messages, { toolInstruction, nonce: this.options.ids.uuid() });
     const jwt = await this.sessionJwt(session, run.signal);
     const modelId = run.modelId ?? request.model;
+    const bindingKey = run.sessionKey ? `${accountKey(session)}:${session.orgId}:${run.sessionKey}` : "";
+    const bound = bindingKey ? this.lookupBinding(bindingKey) : undefined;
+    let reusedBinding = false;
     const create = async (promptVariant) => {
       const requestId = this.options.ids.ulid();
       return await this.options.app.createJam(jwt, session.orgId, {
@@ -5396,14 +5421,39 @@ class ChatUseCase {
       }, run.signal);
     };
     let thread;
-    try {
-      thread = await create(run.promptVariant);
-    } catch (error) {
-      if (run.promptVariant === "minimal" && error instanceof CapyError && error.status === 403) {
-        run.onVariantFallback?.();
-        thread = await create();
-      } else {
-        throw error;
+    if (bound && request.messages.length > bound.messageCount) {
+      const delta = continuationPrompt(request.messages.slice(bound.messageCount));
+      if (delta) {
+        try {
+          await this.options.app.sendJamMessage(jwt, session.orgId, bound.jamId, {
+            text: delta,
+            modelId,
+            ...run.reasoningMode ? { reasoningMode: run.reasoningMode } : {},
+            ...run.files && run.files.length > 0 ? { files: run.files } : {},
+            clientKey: this.options.ids.uuid()
+          }, run.signal);
+          thread = { id: bound.jamId, primaryMachine: { kind: "device" } };
+          reusedBinding = true;
+        } catch (error) {
+          if (error instanceof CapyError && (error.status === 404 || error.kind === "not_found" || error.kind === "model_not_found")) {
+            if (bindingKey)
+              this.threadBindings.delete(bindingKey);
+          } else {
+            throw error;
+          }
+        }
+      }
+    }
+    if (!thread) {
+      try {
+        thread = await create(run.promptVariant);
+      } catch (error) {
+        if (run.promptVariant === "minimal" && error instanceof CapyError && error.status === 403) {
+          run.onVariantFallback?.();
+          thread = await create();
+        } else {
+          throw error;
+        }
       }
     }
     if (thread.primaryMachine.kind !== "device") {
@@ -5435,6 +5485,8 @@ class ChatUseCase {
         yield event;
       if (finishEvents.some((event) => event.type === "done"))
         completedNormally = true;
+      if (completedNormally && bindingKey)
+        this.bindThread(bindingKey, thread.id, request.messages.length);
     } catch (error) {
       if (error instanceof CapyError) {
         yield { type: "error", error };
@@ -5448,6 +5500,8 @@ class ChatUseCase {
       };
     } finally {
       if (!completedNormally) {
+        if (bindingKey && reusedBinding)
+          this.threadBindings.delete(bindingKey);
         try {
           await this.options.app.interruptJam(jwt, session.orgId, thread.id, run.signal);
         } catch {}
@@ -5476,6 +5530,26 @@ class ChatUseCase {
       const jwt = await this.sessionJwt(session);
       await this.options.app.interruptJam(jwt, session.orgId, jamId);
     } catch {}
+  }
+  lookupBinding(key) {
+    const hit = this.threadBindings.get(key);
+    if (!hit)
+      return;
+    if (this.options.clock.now() - hit.lastUsedAt > THREAD_BINDING_TTL_MS) {
+      this.threadBindings.delete(key);
+      return;
+    }
+    return hit;
+  }
+  bindThread(key, jamId, messageCount) {
+    this.threadBindings.delete(key);
+    this.threadBindings.set(key, { jamId, messageCount, lastUsedAt: this.options.clock.now() });
+    while (this.threadBindings.size > MAX_THREAD_BINDINGS) {
+      const oldest = this.threadBindings.keys().next().value;
+      if (oldest === undefined)
+        break;
+      this.threadBindings.delete(oldest);
+    }
   }
   async sessionJwt(session, signal) {
     const key = `${accountKey(session)}:${session.clerk.sessionId}`;
@@ -5538,6 +5612,33 @@ function mapJamError(code, message) {
 }
 function isAbort(error) {
   return error instanceof DOMException && error.name === "AbortError";
+}
+function textOfMessage(message) {
+  if (typeof message.content === "string")
+    return message.content;
+  return message.content.map((part) => {
+    if (part.type === "text" || part.type === "input_text" || part.type === "output_text")
+      return part.text;
+    if ("name" in part && typeof part.name === "string")
+      return `[${part.type === "image_url" || part.type === "input_image" || part.type === "image" ? "\u56FE\u7247" : "\u9644\u4EF6"}: ${part.name}]`;
+    return "";
+  }).filter((s) => s.length > 0).join(`
+`);
+}
+function continuationPrompt(messages) {
+  const parts = [];
+  for (const message of messages) {
+    if (message.role === "assistant" || message.role === "system" || message.role === "developer")
+      continue;
+    const text = textOfMessage(message).trim();
+    if (!text)
+      continue;
+    parts.push(message.role === "user" ? text : `[${message.role}]
+${text}`);
+  }
+  return parts.join(`
+
+`);
 }
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
@@ -6700,6 +6801,10 @@ async function CapyNextPlugin(_ctx = {}, options = {}) {
             const method = String(init.method ?? request?.method ?? "GET").toUpperCase();
             const route = url.split("?")[0] ?? "";
             const signal = init.signal ?? request?.signal ?? undefined;
+            const requestHeaders = new Headers(request?.headers);
+            if (init.headers)
+              new Headers(init.headers).forEach((value, name) => requestHeaders.set(name, value));
+            const sessionKey = (requestHeaders.get("x-magpie-session") ?? "").trim() || undefined;
             try {
               if (method === "GET" && /\/models$/u.test(route)) {
                 const models = await modelsFor(session);
@@ -6750,6 +6855,7 @@ async function CapyNextPlugin(_ctx = {}, options = {}) {
                 }, {
                   ...signal ? { signal } : {},
                   modelId,
+                  ...sessionKey ? { sessionKey } : {},
                   ...reasoningMode ? { reasoningMode } : {},
                   ...files.length > 0 ? { files } : {},
                   onThread: (thread) => {

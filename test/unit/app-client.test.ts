@@ -210,3 +210,25 @@ test("createJam：缺 primaryMachine 或 kind 未知 → 显式报错，不默�
     deviceId: "dev_1",
   })).rejects.toMatchObject({ kind: "upstream_error" });
 });
+
+test("sendJamMessage：官方 events.message 端点，增量文本 + queue delivery + UUID clientKey", async () => {
+  const { fetchImpl, calls } = captureFetch();
+  const client = new CapyAppClient(fetchImpl, undefined, probe);
+  await client.sendJamMessage("jwt", "org_1", "jam_01TEST", {
+    text: "second question",
+    modelId: "particle/particle-1",
+    reasoningMode: "high",
+  });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.url).toBe("https://api.capy.ai/app/orgs/org_1/jams/jam_01TEST/message");
+  expect(calls[0]?.init.method).toBe("POST");
+  const body = bodyOf(calls[0]!);
+  expect(body.text).toBe("second question");
+  expect(body.delivery).toBe("queue");
+  expect(body.mentions).toEqual([]);
+  expect(body.model).toEqual({ modelId: "particle/particle-1", reasoningMode: "high" });
+  expect(String(body.clientKey)).toMatch(UUID_RE);
+  const headers = headersOf(calls[0]!);
+  expect(headers.get("x-capy-client-features")).toBe("message-edit,visual,ads-models,needs-you,tolerant-models");
+  expect(headers.get("x-capy-client-id")).toMatch(/^[0-9a-f]{32}$/);
+});

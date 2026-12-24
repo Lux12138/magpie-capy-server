@@ -14,6 +14,7 @@ import type {
   JamDetail,
   JamEvent,
   Organization,
+  SendJamMessageInput,
 } from "../../ports/capy-app.ts";
 import { MAX_429_RETRIES, requestJson, type Retry429Options } from "../platform/http.ts";
 import { ClerkClient } from "./clerk-client.ts";
@@ -293,6 +294,35 @@ export class CapyAppClient implements CapyAppPort {
         ? { modelDefault: record.modelDefault as NonNullable<JamCreated["modelDefault"]> }
         : {}),
     };
+  }
+
+  /**
+   * 官方 0.13.3 events.message 契约：在同一条 jam 里追加用户消息。
+   * 对应渲染层 thread-view 的 `send({params:{orgId,jamId}, payload:{text,...,
+   * delivery:'queue', model: pa(choice), clientKey: randomUUID()}})`。
+   */
+  async sendJamMessage(
+    jwt: string,
+    orgId: string,
+    jamId: string,
+    input: SendJamMessageInput,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const model: Record<string, unknown> = { modelId: input.modelId };
+    if (input.reasoningMode) model.reasoningMode = input.reasoningMode;
+    const body: Record<string, unknown> = {
+      text: input.text,
+      mentions: [],
+      delivery: input.delivery ?? "queue",
+      model,
+      clientKey: input.clientKey ?? randomUUID(),
+    };
+    if (input.files && input.files.length > 0) body.files = input.files;
+    await this.json(jwt, `/orgs/${encodeURIComponent(orgId)}/jams/${encodeURIComponent(jamId)}/message`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+    }, {}, { maxRetries: MAX_429_RETRIES });
   }
 
   async getJam(jwt: string, orgId: string, jamId: string, signal?: AbortSignal): Promise<JamDetail> {

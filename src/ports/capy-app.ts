@@ -63,6 +63,22 @@ export interface CreateJamInput {
   readonly ads?: boolean;
 }
 
+/**
+ * 在已存在的 jam（Capy 线程）里追加一条用户消息。官方 0.13.3 的
+ * `events.message` 端点（POST /orgs/:orgId/jams/:jamId/message）就是
+ * 桌面端在同一个对话窗口继续提问时走的契约；文本是这个线程的增量，
+ * 模型上下文由服务端线程维护，所以不能重发全量历史。
+ */
+export interface SendJamMessageInput {
+  readonly text: string;
+  readonly modelId: string;
+  readonly reasoningMode?: string;
+  readonly files?: readonly JamFile[];
+  readonly delivery?: "queue" | "steer";
+  /** 幂等键：独立 UUID，与新建线程的 requestId 不同。 */
+  readonly clientKey?: string;
+}
+
 export interface JamAsk {
   readonly kind: string;
   readonly text?: string;
@@ -104,8 +120,8 @@ export interface CapyAppPort {
   approveDeviceCode(jwt: string, orgId: string, userCode: string, name: string, signal?: AbortSignal): Promise<void>;
   pollDeviceCode(jwt: string, deviceCode: string, signal?: AbortSignal): Promise<DeviceCodePoll>;
   createJam(jwt: string, orgId: string, input: CreateJamInput, signal?: AbortSignal): Promise<JamCreated>;
+  sendJamMessage(jwt: string, orgId: string, jamId: string, input: SendJamMessageInput, signal?: AbortSignal): Promise<void>;
   getJam(jwt: string, orgId: string, jamId: string, signal?: AbortSignal): Promise<JamDetail>;
   getJamEvents(jwt: string, orgId: string, jamId: string, signal?: AbortSignal): Promise<readonly JamEvent[]>;
   interruptJam(jwt: string, orgId: string, jamId: string, signal?: AbortSignal): Promise<void>;
 }
-

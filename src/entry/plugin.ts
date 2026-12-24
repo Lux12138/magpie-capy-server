@@ -455,6 +455,11 @@ export default async function CapyNextPlugin(
             const method = String(init.method ?? request?.method ?? "GET").toUpperCase();
             const route = url.split("?")[0] ?? "";
             const signal = init.signal ?? request?.signal ?? undefined;
+            // 网关把下游会话键作为 x-magpie-session 传给脚本插件。同一会话
+            // 复用同一个 Capy jam（线程），不再每个请求都新建窗口。
+            const requestHeaders = new Headers(request?.headers);
+            if (init.headers) new Headers(init.headers).forEach((value, name) => requestHeaders.set(name, value));
+            const sessionKey = (requestHeaders.get("x-magpie-session") ?? "").trim() || undefined;
 
             try {
               if (method === "GET" && /\/models$/u.test(route)) {
@@ -513,6 +518,7 @@ export default async function CapyNextPlugin(
                 }, {
                   ...(signal ? { signal } : {}),
                   modelId,
+                  ...(sessionKey ? { sessionKey } : {}),
                   ...(reasoningMode ? { reasoningMode } : {}),
                   ...(files.length > 0 ? { files } : {}),
                   onThread: (thread) => { activeThreadId = thread.id; },

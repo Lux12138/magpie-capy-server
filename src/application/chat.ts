@@ -1,6 +1,6 @@
 import type { AccountSession } from "../domain/account.ts";
 import { accountKey } from "../domain/account.ts";
-import type { ChatEvent, ChatRequest } from "../domain/chat.ts";
+import type { ChatEvent, ChatMessage, ChatRequest } from "../domain/chat.ts";
 import { buildPrompt } from "../domain/chat.ts";
 import { isAdsModel } from "../domain/model.ts";
 import { CapyError } from "../domain/errors.ts";
@@ -29,6 +29,8 @@ export interface ChatRunOptions {
   readonly promptVariant?: "minimal";
   /** 已由 resolveModelId 规范化过的 modelId；缺省回退 request.model。 */
   readonly modelId?: string;
+  /** 网关会话键（x-magpie-session）：同一 DSH/下游会话复用同一 Capy jam。 */
+  readonly sessionKey?: string;
   readonly onThread?: (thread: JamCreated) => void;
   readonly onVariantFallback?: () => void;
 }
@@ -41,11 +43,21 @@ interface JwtCacheEntry {
 const JWT_TTL_MS = 50_000;
 /** JWT 缓存上限（M-05）：按插入顺序淘汰最旧。 */
 const MAX_JWT_ENTRIES = 128;
+/** 同一网关会话的 jam 绑定：有界 + TTL，跟 JWT 缓存一样只是实例内小表。 */
+const MAX_THREAD_BINDINGS = 256;
+const THREAD_BINDING_TTL_MS = 24 * 60 * 60 * 1000;
+
+interface ThreadBinding {
+  readonly jamId: string;
+  readonly messageCount: number;
+  readonly lastUsedAt: number;
+}
 
 export class ChatUseCase {
   private readonly options: ChatUseCaseOptions;
   private readonly jwtCache = new Map<string, JwtCacheEntry>();
   private readonly jwtInflight = new Map<string, Promise<string>>();
+  private readonly threadBindings = new Map<string, ThreadBinding>();
 
   constructor(options: ChatUseCaseOptions) {
     this.options = options;
@@ -64,6 +76,9 @@ export class ChatUseCase {
     const jwt = await this.sessionJwt(session, run.signal);
     // createJam 与 isAdsModel 都必须用规范化后的 modelId（H-14(1)）。
     const modelId = run.modelId ?? request.model;
+    const bindingKey = run.sessionKey ? `${accountKey(session)}:${session.orgId}:${run.sessionKey}` : "";
+    const bound = bindingKey ? this.lookupBinding(bindingKey) : undefined;
+    let reusedBinding = false;
 
     const create = async (promptVariant?: "minimal") => {
       const requestId = this.options.ids.ulid();
@@ -81,19 +96,43 @@ export class ChatUseCase {
       }, run.signal);
     };
 
-    let thread: JamCreated;
-    try {
-      thread = await create(run.promptVariant);
-    } catch (error) {
-      // minimal 是账号级开关：minimal 尝试遇到任何 403 就不带 variant 重试一次。
-      // 不能按 detail 文本过滤——Capy 实际返回的 403 是 {"_tag":"capy/Forbidden"}，
-      // detail 里没有 variant 这个词，过滤会让重试永远不触发（v0.3.1 回归）。
-      // 降级只记在当前账号名下（onVariantFallback → 按账号的门控），不拖累其它账号。
-      if (run.promptVariant === "minimal" && error instanceof CapyError && error.status === 403) {
-        run.onVariantFallback?.();
-        thread = await create();
-      } else {
-        throw error;
+    let thread: JamCreated | undefined;
+    if (bound && request.messages.length > bound.messageCount) {
+      const delta = continuationPrompt(request.messages.slice(bound.messageCount));
+      if (delta) {
+        try {
+          await this.options.app.sendJamMessage(jwt, session.orgId, bound.jamId, {
+            text: delta,
+            modelId,
+            ...(run.reasoningMode ? { reasoningMode: run.reasoningMode } : {}),
+            ...(run.files && run.files.length > 0 ? { files: run.files } : {}),
+            clientKey: this.options.ids.uuid(),
+          }, run.signal);
+          thread = { id: bound.jamId, primaryMachine: { kind: "device" } };
+          reusedBinding = true;
+        } catch (error) {
+          if (error instanceof CapyError && (error.status === 404 || error.kind === "not_found" || error.kind === "model_not_found")) {
+            if (bindingKey) this.threadBindings.delete(bindingKey);
+          } else {
+            throw error;
+          }
+        }
+      }
+    }
+    if (!thread) {
+      try {
+        thread = await create(run.promptVariant);
+      } catch (error) {
+        // minimal 是账号级开关：minimal 尝试遇到任何 403 就不带 variant 重试一次。
+        // 不能按 detail 文本过滤——Capy 实际返回的 403 是 {"_tag":"capy/Forbidden"}，
+        // detail 里没有 variant 这个词，过滤会让重试永远不触发（v0.3.1 回归）。
+        // 降级只记在当前账号名下（onVariantFallback → 按账号的门控），不拖累其它账号。
+        if (run.promptVariant === "minimal" && error instanceof CapyError && error.status === 403) {
+          run.onVariantFallback?.();
+          thread = await create();
+        } else {
+          throw error;
+        }
       }
     }
     if (thread.primaryMachine.kind !== "device") {
@@ -129,6 +168,7 @@ export class ChatUseCase {
       const finishEvents = normalizer.finish();
       for (const event of finishEvents) yield event;
       if (finishEvents.some((event) => event.type === "done")) completedNormally = true;
+      if (completedNormally && bindingKey) this.bindThread(bindingKey, thread.id, request.messages.length);
     } catch (error) {
       if (error instanceof CapyError) {
         yield { type: "error", error };
@@ -141,6 +181,7 @@ export class ChatUseCase {
       };
     } finally {
       if (!completedNormally) {
+        if (bindingKey && reusedBinding) this.threadBindings.delete(bindingKey);
         try {
           await this.options.app.interruptJam(jwt, session.orgId, thread.id, run.signal);
         } catch {
@@ -176,6 +217,26 @@ export class ChatUseCase {
       await this.options.app.interruptJam(jwt, session.orgId, jamId);
     } catch {
       // best-effort
+    }
+  }
+
+  private lookupBinding(key: string): ThreadBinding | undefined {
+    const hit = this.threadBindings.get(key);
+    if (!hit) return undefined;
+    if (this.options.clock.now() - hit.lastUsedAt > THREAD_BINDING_TTL_MS) {
+      this.threadBindings.delete(key);
+      return undefined;
+    }
+    return hit;
+  }
+
+  private bindThread(key: string, jamId: string, messageCount: number): void {
+    this.threadBindings.delete(key);
+    this.threadBindings.set(key, { jamId, messageCount, lastUsedAt: this.options.clock.now() });
+    while (this.threadBindings.size > MAX_THREAD_BINDINGS) {
+      const oldest = this.threadBindings.keys().next().value as string | undefined;
+      if (oldest === undefined) break;
+      this.threadBindings.delete(oldest);
     }
   }
 
@@ -236,6 +297,30 @@ function mapJamError(code: string, message: string): CapyError {
 
 function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
+}
+
+function textOfMessage(message: ChatMessage): string {
+  if (typeof message.content === "string") return message.content;
+  return message.content.map((part) => {
+    if (part.type === "text" || part.type === "input_text" || part.type === "output_text") return part.text;
+    if ("name" in part && typeof part.name === "string") return `[${part.type === "image_url" || part.type === "input_image" || part.type === "image" ? "图片" : "附件"}: ${part.name}]`;
+    return "";
+  }).filter((s) => s.length > 0).join("\n");
+}
+
+/**
+ * 同一 jam 续聊时只发增量：跳过前一轮已有的前缀（含上次 assistant 回答），
+ * 把新增的 user/tool 文本拼成一条消息。system/developer 指令只属于首轮。
+ */
+function continuationPrompt(messages: readonly ChatMessage[]): string {
+  const parts: string[] = [];
+  for (const message of messages) {
+    if (message.role === "assistant" || message.role === "system" || message.role === "developer") continue;
+    const text = textOfMessage(message).trim();
+    if (!text) continue;
+    parts.push(message.role === "user" ? text : `[${message.role}]\n${text}`);
+  }
+  return parts.join("\n\n");
 }
 
 function errorMessage(error: unknown): string {

@@ -6,7 +6,7 @@ import { PromptToolBridge } from "../../src/application/tools.ts";
 import type { AccountSession } from "../../src/domain/account.ts";
 import type { ChatRequest } from "../../src/domain/chat.ts";
 import { CapyError } from "../../src/domain/errors.ts";
-import type { CapyAppPort, CreateJamInput, DeviceInfo, JamCreated } from "../../src/ports/capy-app.ts";
+import type { CapyAppPort, CreateJamInput, DeviceInfo, JamCreated, SendJamMessageInput } from "../../src/ports/capy-app.ts";
 import type { CapyPublicPort, UpstreamSseFrame } from "../../src/ports/capy-public.ts";
 import type { DeviceRuntimePort } from "../../src/ports/device-runtime.ts";
 import type { ClockPort, IdPort } from "../../src/ports/platform.ts";
@@ -38,6 +38,7 @@ const clock: ClockPort = {
 
 function fakeApp() {
   const calls: CreateJamInput[] = [];
+  const sent: Array<{ orgId: string; jamId: string; input: SendJamMessageInput }> = [];
   let interrupted = 0;
   const app: CapyAppPort = {
     async sessionJwt() { return "jwt"; },
@@ -57,13 +58,14 @@ function fakeApp() {
         ask: null,
       };
     },
+    async sendJamMessage(_jwt, orgId, jamId, input) { sent.push({ orgId, jamId, input }); },
     async getJam(_jwt, _org, id) {
       return { id, status: "idle", ask: null };
     },
     async getJamEvents() { return []; },
     async interruptJam() { interrupted += 1; },
   };
-  return { app, calls, interrupted: () => interrupted };
+  return { app, calls, sent, interrupted: () => interrupted };
 }
 
 function fakePublic(frames: UpstreamSseFrame[]): CapyPublicPort {
@@ -129,6 +131,53 @@ test("ChatUseCase：ensure → createJam → SSE → 事件", async () => {
   expect(calls[0]?.deviceId).toBe(device.id);
   expect(calls[0]?.modelId).toBe("particle/particle-1");
   expect(calls[0]?.clientKey).toBe(calls[0]?.requestId);
+});
+
+test("ChatUseCase：同一网关会话第二条消息复用同一 jam，只发送增量", async () => {
+  const { app, calls, sent } = fakeApp();
+  const doneFrames = [
+    sse("assistant", { callId: "c1", text: "pong" }),
+    sse("transcript", { source: "assistant", text: "pong", callId: "c1" }),
+    sse("turn", { phase: "end", outcome: "settled" }),
+    sse("run", { phase: "end" }),
+    sse("done", {}),
+  ];
+  const useCase = new ChatUseCase({
+    app,
+    publicApi: fakePublic(doneFrames),
+    device: new DeviceUseCase(fakeRuntime()),
+    ids: ids(),
+    clock,
+    tools: new PromptToolBridge(),
+    toolsEnabled: false,
+  });
+  for await (const _ of useCase.stream(session, request, { sessionKey: "gw-session-1" })) {}
+  const firstJam = calls[0]!.jamId;
+  const next: ChatRequest = {
+    model: "particle/particle-1",
+    stream: false,
+    messages: [
+      { role: "user", content: "ping" },
+      { role: "assistant", content: "pong" },
+      { role: "user", content: "second question" },
+    ],
+  };
+  for await (const _ of useCase.stream(session, next, { sessionKey: "gw-session-1" })) {}
+  expect(calls).toHaveLength(1);
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.jamId).toBe(firstJam);
+  expect(sent[0]?.input.text).toBe("second question");
+  expect(sent[0]?.input.modelId).toBe("particle/particle-1");
+});
+
+test("ChatUseCase：没有网关会话键时维持旧行为（每次新建 jam）", async () => {
+  const { app, calls, sent } = fakeApp();
+  const doneFrames = [sse("assistant", { callId: "c1", text: "pong" }), sse("done", {})];
+  const useCase = new ChatUseCase({ app, publicApi: fakePublic(doneFrames), device: new DeviceUseCase(fakeRuntime()), ids: ids(), clock, tools: new PromptToolBridge(), toolsEnabled: false });
+  for await (const _ of useCase.stream(session, request)) {}
+  for await (const _ of useCase.stream(session, request)) {}
+  expect(calls).toHaveLength(2);
+  expect(sent).toHaveLength(0);
 });
 
 test("ChatUseCase：大段 delta 不再被平滑切分，直接原样发出（pacing 已删，M-11）", async () => {
