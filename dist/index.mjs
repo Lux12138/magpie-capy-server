@@ -3061,7 +3061,8 @@ class HeadlessDevice {
         os: deviceOs2(),
         workspaces: [],
         worktreeBase: this.worktreeBase,
-        clientVersion: "magpie-headless 1.0"
+        clientVersion: `desktop ${FALLBACK_DESKTOP_VERSION}`,
+        desktop: true
       });
     });
     ws.addEventListener("message", (event) => {

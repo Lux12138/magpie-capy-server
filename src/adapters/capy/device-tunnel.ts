@@ -13,6 +13,7 @@ import type { ClockPort, LoggerPort, SecretStorePort } from "../../ports/platfor
 import type { CapyAppPort } from "../../ports/capy-app.ts";
 import { dpapiProtect, dpapiUnprotect } from "../platform/dpapi.ts";
 import { CONTRACT_VERSION, DEVICE_TUNNEL } from "./endpoints.ts";
+import { FALLBACK_DESKTOP_VERSION } from "./client-version.ts";
 import { machineCapabilityOf, refusalFor, shouldWarnFull } from "./machine-capability.ts";
 import type { MachineCapability } from "./machine-capability.ts";
 import { JamRootRegistry, confine, jamIdOf, resolveMachineRoot } from "./machine-path.ts";
@@ -749,7 +750,10 @@ class HeadlessDevice {
         os: deviceOs(),
         workspaces: [],
         worktreeBase: this.worktreeBase,
-        clientVersion: "magpie-headless 1.0",
+        // 官方 0.13.3 main 的 tunnel hello 发送 `desktop ${appVersion}` 并声明
+        // desktop: true；旧的 "magpie-headless 1.0" 会让服务端一眼识别为第三方设备。
+        clientVersion: `desktop ${FALLBACK_DESKTOP_VERSION}`,
+        desktop: true,
       });
     });
     ws.addEventListener("message", (event) => {
