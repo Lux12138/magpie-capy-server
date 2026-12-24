@@ -34,10 +34,13 @@ export class CapyAppClient implements CapyAppPort {
   private readonly fetchImpl: typeof fetch;
   private readonly clerk: ClerkClient;
   private readonly versionProbe: DesktopVersionProbe;
+  /** 官方客户端每个安装实例随机生成并持久化的 x-capy-client-id；网关 worker 按实例持有。 */
+  private readonly clientId: string;
 
-  constructor(fetchImpl: typeof fetch = fetch, clerk = new ClerkClient(fetchImpl), versionProbe?: DesktopVersionProbe) {
+  constructor(fetchImpl: typeof fetch = fetch, clerk = new ClerkClient(fetchImpl), versionProbe?: DesktopVersionProbe, clientId?: string) {
     this.fetchImpl = fetchImpl;
     this.clerk = clerk;
+    this.clientId = clientId && clientId.length > 0 ? clientId : randomUUID().replaceAll("-", "");
     // 不传则用同一 fetch 建一个默认探测器（缓存 24h，失败回退 0.9.2）。
     this.versionProbe = versionProbe ?? createDesktopVersionProbe({ fetchImpl });
   }
@@ -367,7 +370,7 @@ export class CapyAppClient implements CapyAppPort {
       `${CAPY_APP}${route}`,
       {
         ...init,
-        headers: clientHeaders(jwt, "", extraHeaders, desktopUserAgent(version)),
+      headers: clientHeaders(jwt, this.clientId, extraHeaders, desktopUserAgent(version)),
       },
       30_000,
       retry,
@@ -376,4 +379,3 @@ export class CapyAppClient implements CapyAppPort {
     return body;
   }
 }
-

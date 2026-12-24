@@ -16,12 +16,12 @@
 
 /** Capy 桌面端下载页（版本唯一可靠来源）。 */
 export const CAPY_DOWNLOAD_URL = "https://capy.ai/download";
-/** 探测失败时的回退版本（2026-11-21 在下载页实测）。 */
-export const FALLBACK_DESKTOP_VERSION = "0.9.2";
-/** 内嵌 Chrome 版本：人工验证值（2026-11-21 真实桌面端抓包），不自动刷新。 */
-export const DESKTOP_CHROME_VERSION = "156.0.8078.80";
-/** 内嵌 Electron 版本：人工验证值（2026-11-21 真实桌面端抓包），不自动刷新。 */
-export const DESKTOP_ELECTRON_VERSION = "45.2.3";
+/** 探测失败时的回退版本（2026-12-25 官方 Windows x64 安装包 0.13.3 实测）。 */
+export const FALLBACK_DESKTOP_VERSION = "0.13.3";
+/** 内嵌 Electron 版本：2026-12-25 从官方 Capy 0.13.3 的 Capy.exe 核实。 */
+export const DESKTOP_ELECTRON_VERSION = "45.3.3";
+/** 内嵌 Chrome 版本：2026-12-25 从官方 Capy 0.13.3 的 Capy.exe 核实。 */
+export const DESKTOP_CHROME_VERSION = "156.0.8078.100";
 /** 探测结果缓存时长（24h）：桌面版本不会频繁变，没必要每次请求都查。 */
 export const DEFAULT_VERSION_TTL_MS = 24 * 60 * 60 * 1000;
 /** 单次探测超时（H-14(4)）：1.5s 足够，别让版本探测拖住一次聊天请求。 */

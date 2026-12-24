@@ -26,13 +26,13 @@ test("parseDesktopVersion：从下载页 HTML 提取版本号", () => {
   expect(parseDesktopVersion("")).toBeNull();
 });
 
-test("desktopUserAgent：只刷新 Capy/ 段，Chrome/Electron 保持上次验证值", () => {
-  expect(desktopUserAgent("0.9.2")).toBe(
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Capy/0.9.2 Chrome/156.0.8078.80 Electron/45.2.3 Safari/537.36",
+test("desktopUserAgent：Capy/ 段随实测版本，Chrome/Electron 对齐官方 0.13.3", () => {
+  expect(desktopUserAgent("0.13.3")).toBe(
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Capy/0.13.3 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36",
   );
   expect(desktopUserAgent("1.0.0")).toContain("Capy/1.0.0");
-  expect(desktopUserAgent("1.0.0")).toContain("Chrome/156.0.8078.80");
-  expect(desktopUserAgent("1.0.0")).toContain("Electron/45.2.3");
+  expect(desktopUserAgent("1.0.0")).toContain("Chrome/156.0.8078.100");
+  expect(desktopUserAgent("1.0.0")).toContain("Electron/45.3.3");
 });
 
 test("probe：从下载页取到版本并缓存，第二次调用不再请求", async () => {
@@ -147,5 +147,6 @@ test("接线：CapyAppClient 用探测到的版本拼 UA 发请求", async () =>
     deviceId: "dev_1",
   });
   expect(sentUa).toContain("Capy/0.9.5");
-  expect(sentUa).toContain("Chrome/156.0.8078.80");
+  expect(sentUa).toContain("Chrome/156.0.8078.100");
+  expect(sentUa).toContain("Electron/45.3.3");
 });

@@ -155,15 +155,17 @@ test("createJam 请求头与桌面端一致：capy://app、无 referer、cross-s
   expect(headers.get("sec-ch-ua-platform")).toBe('"Windows"');
   expect(headers.get("priority")).toBe("u=1, i");
   const ua = headers.get("user-agent") ?? "";
+  // 测试用 probe 固定返回 0.9.2；Chrome/Electron 段来自官方 0.13.3 的实测常量。
   expect(ua).toContain("Capy/0.9.2");
-  expect(ua).toContain("Chrome/156.0.8078.80");
-  expect(ua).toContain("Electron/45.2.3");
+  expect(ua).toContain("Chrome/156.0.8078.100");
+  expect(ua).toContain("Electron/45.3.3");
   expect(headers.get("x-capy-client-surface")).toBe("desktop");
-  expect(headers.get("x-capy-client-features")).toBe("message-edit,visual");
+  expect(headers.get("x-capy-client-features")).toBe("message-edit,visual,ads-models,needs-you,tolerant-models");
+  expect(headers.get("x-capy-client-id")).toMatch(/^[0-9a-f]{32}$/);
   expect(headers.get("x-capy-client-timezone")).toBeTruthy();
 });
 
-test("createJam ads 模型带 ads-models 能力位", async () => {
+test("createJam ads 模型仍然发送官方完整的五个能力位", async () => {
   const { fetchImpl, calls } = captureFetch();
   const client = new CapyAppClient(fetchImpl, undefined, probe);
   await client.createJam("jwt", "org_1", {
@@ -176,7 +178,7 @@ test("createJam ads 模型带 ads-models 能力位", async () => {
     ads: true,
   });
   const headers = headersOf(calls[0]!);
-  expect(headers.get("x-capy-client-features")).toBe("message-edit,visual,ads-models");
+  expect(headers.get("x-capy-client-features")).toBe("message-edit,visual,ads-models,needs-you,tolerant-models");
 });
 
 test("createJam：缺 primaryMachine 或 kind 未知 → 显式报错，不默认 device（M-16）", async () => {

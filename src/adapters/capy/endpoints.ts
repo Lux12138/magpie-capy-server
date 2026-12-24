@@ -15,12 +15,17 @@ import { desktopSecChUa, desktopUserAgent, FALLBACK_DESKTOP_VERSION } from "./cl
  * 有意不发的：accept-encoding（fetch 运行时自动协商/解压）、
  * b3/traceparent（桌面端观测 SDK 的逐请求追踪 id，不是固定值）。
  */
-/** x-capy-client-features 基线：所有 App 请求走同一处拼装（P3-12）。 */
-export const CAPY_CLIENT_FEATURES_BASE = "message-edit,visual";
+/**
+ * 官方桌面端 0.13.3（renderer clientFeatures 常量）在所有 App 请求上发送的
+ * 完整能力位集合。旧版插件只发 message-edit,visual，仅在 ads 模型时追加
+ * ads-models；与服务端看到的真实客户端不一致。x-capy-client-id 和完整的
+ * features 由官方客户端在每次请求上携带。
+ */
+export const CAPY_CLIENT_FEATURES_BASE = "message-edit,visual,ads-models,needs-you,tolerant-models";
 
-/** 免费广告模型在基线后追加 ads-models 能力位。 */
-export function clientFeatures(ads: boolean): string {
-  return ads ? `${CAPY_CLIENT_FEATURES_BASE},ads-models` : CAPY_CLIENT_FEATURES_BASE;
+/** 官方客户端始终发送同一组能力位（ads-models 也在其中）。 */
+export function clientFeatures(_ads: boolean): string {
+  return CAPY_CLIENT_FEATURES_BASE;
 }
 
 function appHeaders(jwt: string, extra: Record<string, string> = {}, userAgent: string = desktopUserAgent(FALLBACK_DESKTOP_VERSION)): Record<string, string> {
@@ -47,7 +52,9 @@ function appHeaders(jwt: string, extra: Record<string, string> = {}, userAgent: 
 
 export function clientHeaders(jwt: string, clientId: string, extra: Record<string, string> = {}, userAgent: string = desktopUserAgent(FALLBACK_DESKTOP_VERSION)): Record<string, string> {
   return appHeaders(jwt, {
-    ...(clientId ? { "x-capy-client-id": clientId } : {}),
+    // 官方 renderer 从 localStorage 的 capy-web:client-id 读取 32 位 hex 并
+    // 在每次 App API 请求上发送；旧版插件一直传空串，等于从不发送该头。
+    ...({ "x-capy-client-id": clientId }),
     ...extra,
   }, userAgent);
 }

@@ -2,9 +2,9 @@
 // src/adapters/capy/static-catalog.ts
 var STATIC_CATALOG = [
   {
-    id: "anthropic/claude-fable-5",
-    name: "Claude Fable 5",
-    reasoningModes: [
+    "id": "anthropic/claude-fable-5",
+    "name": "Claude Fable 5",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -13,9 +13,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-fable-5-1",
-    name: "Claude Fable 5.1",
-    reasoningModes: [
+    "id": "anthropic/claude-fable-5-1",
+    "name": "Claude Fable 5.1",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -24,9 +24,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-fable-5-2",
-    name: "Claude Fable 5.2",
-    reasoningModes: [
+    "id": "anthropic/claude-fable-5-2",
+    "name": "Claude Fable 5.2",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -35,9 +35,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-haiku-4-5",
-    name: "Claude Haiku 4.5",
-    reasoningModes: [
+    "id": "anthropic/claude-haiku-4-5",
+    "name": "Claude Haiku 4.5",
+    "reasoningModes": [
       "none",
       "instant",
       "minimal",
@@ -49,9 +49,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-haiku-5-5",
-    name: "Claude Haiku 5.5",
-    reasoningModes: [
+    "id": "anthropic/claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -60,9 +60,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-opus-4-5",
-    name: "Claude Opus 4.5",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-4-5",
+    "name": "Claude Opus 4.5",
+    "reasoningModes": [
       "none",
       "instant",
       "minimal",
@@ -74,9 +74,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-opus-4-6",
-    name: "Claude Opus 4.6",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-4-6",
+    "name": "Claude Opus 4.6",
+    "reasoningModes": [
       "none",
       "low",
       "medium",
@@ -85,21 +85,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-opus-4-7",
-    name: "Claude Opus 4.7",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "anthropic/claude-opus-4-8",
-    name: "Claude Opus 4.8",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-4-7",
+    "name": "Claude Opus 4.7",
+    "reasoningModes": [
       "none",
       "low",
       "medium",
@@ -109,9 +97,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-opus-5",
-    name: "Claude Opus 5",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-4-8",
+    "name": "Claude Opus 4.8",
+    "reasoningModes": [
       "none",
       "low",
       "medium",
@@ -121,31 +109,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-opus-5-5",
-    name: "Claude Opus 5.5",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "anthropic/claude-sonnet-4-6",
-    name: "Claude Sonnet 4.6",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-    ]
-  },
-  {
-    id: "anthropic/claude-sonnet-5",
-    name: "Claude Sonnet 5",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-5",
+    "name": "Claude Opus 5",
+    "reasoningModes": [
       "none",
       "low",
       "medium",
@@ -155,9 +121,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "anthropic/claude-sonnet-5-5",
-    name: "Claude Sonnet 5.5",
-    reasoningModes: [
+    "id": "anthropic/claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -166,9 +132,43 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "deepseek/deepseek-v4-flash-0731",
-    name: "DeepSeek V4 Flash 0731",
-    reasoningModes: [
+    "id": "anthropic/claude-sonnet-4-6",
+    "name": "Claude Sonnet 4.6",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+    ]
+  },
+  {
+    "id": "anthropic/claude-sonnet-5",
+    "name": "Claude Sonnet 5",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "anthropic/claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "deepseek/deepseek-v4-flash-0731",
+    "name": "DeepSeek V4 Flash 0731",
+    "reasoningModes": [
       "none",
       "low",
       "high",
@@ -176,18 +176,18 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "deepseek/deepseek-v4-pro",
-    name: "DeepSeek V4 Pro",
-    reasoningModes: [
+    "id": "deepseek/deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "reasoningModes": [
       "none",
       "high",
       "max"
     ]
   },
   {
-    id: "deepseek/deepseek-v4.1-flash-1017",
-    name: "DeepSeek V4.1 Flash 1017",
-    reasoningModes: [
+    "id": "deepseek/deepseek-v4.1-flash-1017",
+    "name": "DeepSeek V4.1 Flash 1017",
+    "reasoningModes": [
       "none",
       "low",
       "high",
@@ -195,9 +195,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "google/gemini-3.6-flash",
-    name: "Gemini 3.6 Flash",
-    reasoningModes: [
+    "id": "google/gemini-3.6-flash",
+    "name": "Gemini 3.6 Flash",
+    "reasoningModes": [
       "minimal",
       "low",
       "medium",
@@ -205,45 +205,45 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "google/gemini-3.7-flash",
-    name: "Gemini 3.7 Flash",
-    reasoningModes: [
+    "id": "google/gemini-3.7-flash",
+    "name": "Gemini 3.7 Flash",
+    "reasoningModes": [
       "low",
       "medium",
       "high"
     ]
   },
   {
-    id: "google/gemini-3.8-flash",
-    name: "Gemini 3.8 Flash",
-    reasoningModes: [
+    "id": "google/gemini-3.8-flash",
+    "name": "Gemini 3.8 Flash",
+    "reasoningModes": [
       "low",
       "medium",
       "high"
     ]
   },
   {
-    id: "google/gemini-4-argon",
-    name: "Gemini 4 Argon",
-    reasoningModes: [
+    "id": "google/gemini-4-argon",
+    "name": "Gemini 4 Argon",
+    "reasoningModes": [
       "low",
       "medium",
       "high"
     ]
   },
   {
-    id: "google/gemini-4-carbon",
-    name: "Gemini 4 Carbon",
-    reasoningModes: [
+    "id": "google/gemini-4-carbon",
+    "name": "Gemini 4 Carbon",
+    "reasoningModes": [
       "low",
       "medium",
       "high"
     ]
   },
   {
-    id: "google/gemini-4-hydrogen",
-    name: "Gemini 4 Hydrogen",
-    reasoningModes: [
+    "id": "google/gemini-4-hydrogen",
+    "name": "Gemini 4 Hydrogen",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -251,9 +251,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "google/gemini-4-neon",
-    name: "Gemini 4 Neon",
-    reasoningModes: [
+    "id": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -261,16 +261,16 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "meituan/longcat-2.0",
-    name: "LongCat-2.0",
-    reasoningModes: [
+    "id": "meituan/longcat-2.0",
+    "name": "LongCat-2.0",
+    "reasoningModes": [
       "none"
     ]
   },
   {
-    id: "meta/muse-glimmer-30b",
-    name: "Muse Glimmer 30B",
-    reasoningModes: [
+    "id": "meta/muse-glimmer-30b",
+    "name": "Muse Glimmer 30B",
+    "reasoningModes": [
       "low",
       "medium",
       "high",
@@ -278,290 +278,9 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "meta/muse-spark-1.3",
-    name: "Muse Spark 1.3",
-    reasoningModes: [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "minimax/minimax-m3",
-    name: "MiniMax M3",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "minimax/minimax-m3.1-flash",
-    name: "MiniMax M3.1 Flash",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "moonshotai/kimi-k3",
-    name: "Kimi K3",
-    reasoningModes: [
-      "none",
-      "low",
-      "high",
-      "max"
-    ]
-  },
-  {
-    id: "moonshotai/kimi-k3.1-pro",
-    name: "Kimi K3.1 Pro",
-    reasoningModes: [
-      "none",
-      "low",
-      "high",
-      "max"
-    ]
-  },
-  {
-    id: "nvidia/nemotron-3.5-lightning-30b-a3b",
-    name: "Nemotron 3.5 Lightning",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    name: "Nemotron 3.5 Super VL",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "openai/gpt-5.3-codex",
-    name: "GPT-5.3 Codex",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "openai/gpt-5.4",
-    name: "GPT-5.4",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "openai/gpt-5.4-mini",
-    name: "GPT-5.4 Mini",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "openai/gpt-5.5",
-    name: "GPT-5.5",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "openai/gpt-5.5-pro",
-    name: "GPT-5.5 Pro",
-    reasoningModes: [
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "openai/gpt-5.6-luna",
-    name: "GPT-5.6 Luna",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-5.6-sol",
-    name: "GPT-5.6 Sol",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-5.6-terra",
-    name: "GPT-5.6 Terra",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6-astra",
-    name: "GPT-6 Astra",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6-luna",
-    name: "GPT-6 Luna",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6-sol",
-    name: "GPT-6 Sol",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6.1-sol",
-    name: "GPT-6.1 Sol",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6.1-terra",
-    name: "GPT-6.1 Terra",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6.2-astra",
-    name: "GPT-6.2 Astra",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "openai/gpt-6.2-sol",
-    name: "GPT-6.2 Sol",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-    ]
-  },
-  {
-    id: "particle/particle-1",
-    name: "Particle-1",
-    reasoningModes: [
-      "none",
-      "low",
-      "medium",
-      "high"
-    ]
-  },
-  {
-    id: "qwen/qwen3.8-flash",
-    name: "Qwen3.8 Flash",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "qwen/qwen3.8-max",
-    name: "Qwen3.8 Max",
-    reasoningModes: [
-      "low",
-      "medium",
-      "xhigh"
-    ]
-  },
-  {
-    id: "tencent/hy3",
-    name: "Hy3",
-    reasoningModes: [
-      "none",
-      "low",
-      "high"
-    ]
-  },
-  {
-    id: "tencent/hy4",
-    name: "Hy4",
-    reasoningModes: [
-      "none"
-    ]
-  },
-  {
-    id: "tencent/hy4-preview",
-    name: "Hy4 Preview",
-    reasoningModes: [
-      "none",
-      "low",
-      "high"
-    ]
-  },
-  {
-    id: "thinkingmachines/inkling-2-small",
-    name: "Inkling 2 Small",
-    reasoningModes: [
-      "none",
+    "id": "meta/muse-spark-1.3",
+    "name": "Muse Spark 1.3",
+    "reasoningModes": [
       "minimal",
       "low",
       "medium",
@@ -571,62 +290,343 @@ var STATIC_CATALOG = [
     ]
   },
   {
-    id: "xai/grok-4.5",
-    name: "Grok 4.5",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "xai/grok-4.6",
-    name: "Grok 4.6",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "xai/grok-4.7",
-    name: "Grok 4.7",
-    reasoningModes: [
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-    ]
-  },
-  {
-    id: "xiaomi/mimo-v2.6-flash",
-    name: "MiMo-V2.6 Flash",
-    reasoningModes: [
+    "id": "minimax/minimax-m3",
+    "name": "MiniMax M3",
+    "reasoningModes": [
       "none"
     ]
   },
   {
-    id: "xiaomi/mimo-v2.6-pro",
-    name: "MiMo-V2.6 Pro",
-    reasoningModes: [
+    "id": "minimax/minimax-m3.1-flash",
+    "name": "MiniMax M3.1 Flash",
+    "reasoningModes": [
       "none"
     ]
   },
   {
-    id: "zai/glm-5.3",
-    name: "GLM-5.3",
-    reasoningModes: [
+    "id": "moonshotai/kimi-k3",
+    "name": "Kimi K3",
+    "reasoningModes": [
+      "none",
       "low",
       "high",
       "max"
     ]
   },
   {
-    id: "zai/glm-5.3-flash",
-    name: "GLM-5.3-Flash",
-    reasoningModes: [
+    "id": "moonshotai/kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "reasoningModes": [
+      "none",
+      "low",
+      "high",
+      "max"
+    ]
+  },
+  {
+    "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "name": "Nemotron 3.5 Lightning",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "name": "Nemotron 3.5 Super VL",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.3-codex",
+    "name": "GPT-5.3 Codex",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.4",
+    "name": "GPT-5.4",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.4-mini",
+    "name": "GPT-5.4 Mini",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.5",
+    "name": "GPT-5.5",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.5-pro",
+    "name": "GPT-5.5 Pro",
+    "reasoningModes": [
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.6-luna",
+    "name": "GPT-5.6 Luna",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.6-sol",
+    "name": "GPT-5.6 Sol",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-5.6-terra",
+    "name": "GPT-5.6 Terra",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6-astra",
+    "name": "GPT-6 Astra",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6-sol",
+    "name": "GPT-6 Sol",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6.1-sol",
+    "name": "GPT-6.1 Sol",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6.1-terra",
+    "name": "GPT-6.1 Terra",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6.2-astra",
+    "name": "GPT-6.2 Astra",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "openai/gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "particle/particle-1",
+    "name": "Particle-1",
+    "reasoningModes": [
+      "none",
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  {
+    "id": "qwen/qwen3.8-flash",
+    "name": "Qwen3.8 Flash",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "qwen/qwen3.8-max",
+    "name": "Qwen3.8 Max",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "tencent/hy3",
+    "name": "Hy3",
+    "reasoningModes": [
+      "none",
+      "low",
+      "high"
+    ]
+  },
+  {
+    "id": "tencent/hy4",
+    "name": "Hy4",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "tencent/hy4-preview",
+    "name": "Hy4 Preview",
+    "reasoningModes": [
+      "none",
+      "low",
+      "high"
+    ]
+  },
+  {
+    "id": "thinkingmachines/inkling-2-small",
+    "name": "Inkling 2 Small",
+    "reasoningModes": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "xai/grok-4.5",
+    "name": "Grok 4.5",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "xai/grok-4.6",
+    "name": "Grok 4.6",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "xai/grok-4.7",
+    "name": "Grok 4.7",
+    "reasoningModes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "xiaomi/mimo-v2.6-flash",
+    "name": "MiMo-V2.6 Flash",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "xiaomi/mimo-v2.6-pro",
+    "name": "MiMo-V2.6 Pro",
+    "reasoningModes": [
+      "none"
+    ]
+  },
+  {
+    "id": "zai/glm-5.3",
+    "name": "GLM-5.3",
+    "reasoningModes": [
+      "low",
+      "high",
+      "max"
+    ]
+  },
+  {
+    "id": "zai/glm-5.3-flash",
+    "name": "GLM-5.3-Flash",
+    "reasoningModes": [
       "low",
       "high",
       "max"
@@ -929,9 +929,9 @@ async function requestJson(fetchImpl, url, init = {}, timeoutMs = 30000, retry) 
 
 // src/adapters/capy/client-version.ts
 var CAPY_DOWNLOAD_URL = "https://capy.ai/download";
-var FALLBACK_DESKTOP_VERSION = "0.9.2";
-var DESKTOP_CHROME_VERSION = "156.0.8078.80";
-var DESKTOP_ELECTRON_VERSION = "45.2.3";
+var FALLBACK_DESKTOP_VERSION = "0.13.3";
+var DESKTOP_ELECTRON_VERSION = "45.3.3";
+var DESKTOP_CHROME_VERSION = "156.0.8078.100";
 var DEFAULT_VERSION_TTL_MS = 24 * 60 * 60 * 1000;
 var DEFAULT_VERSION_TIMEOUT_MS = 1500;
 var VERSION_FAILURE_TTL_MS = 5 * 60 * 1000;
@@ -1030,9 +1030,9 @@ var CAPY_PUBLIC = "https://api.capy.ai/api/v1";
 var DEVICE_TUNNEL = "wss://device-tunnel-production.cloud.capy.ai/tunnel";
 var CONTRACT_VERSION = 2;
 var CAPY_APP_ORIGIN = "capy://app";
-var CAPY_CLIENT_FEATURES_BASE = "message-edit,visual";
-function clientFeatures(ads) {
-  return ads ? `${CAPY_CLIENT_FEATURES_BASE},ads-models` : CAPY_CLIENT_FEATURES_BASE;
+var CAPY_CLIENT_FEATURES_BASE = "message-edit,visual,ads-models,needs-you,tolerant-models";
+function clientFeatures(_ads) {
+  return CAPY_CLIENT_FEATURES_BASE;
 }
 function appHeaders(jwt, extra = {}, userAgent = desktopUserAgent(FALLBACK_DESKTOP_VERSION)) {
   return {
@@ -1057,7 +1057,7 @@ function appHeaders(jwt, extra = {}, userAgent = desktopUserAgent(FALLBACK_DESKT
 }
 function clientHeaders(jwt, clientId, extra = {}, userAgent = desktopUserAgent(FALLBACK_DESKTOP_VERSION)) {
   return appHeaders(jwt, {
-    ...clientId ? { "x-capy-client-id": clientId } : {},
+    ...{ "x-capy-client-id": clientId },
     ...extra
   }, userAgent);
 }
@@ -1148,9 +1148,11 @@ class CapyAppClient {
   fetchImpl;
   clerk;
   versionProbe;
-  constructor(fetchImpl = fetch, clerk = new ClerkClient(fetchImpl), versionProbe) {
+  clientId;
+  constructor(fetchImpl = fetch, clerk = new ClerkClient(fetchImpl), versionProbe, clientId) {
     this.fetchImpl = fetchImpl;
     this.clerk = clerk;
+    this.clientId = clientId && clientId.length > 0 ? clientId : randomUUID().replaceAll("-", "");
     this.versionProbe = versionProbe ?? createDesktopVersionProbe({ fetchImpl });
   }
   async sessionJwt(clerk, signal) {
@@ -1388,7 +1390,7 @@ class CapyAppClient {
     const version = await this.versionProbe.currentVersion();
     const { response, body, text } = await requestJson(this.fetchImpl, `${CAPY_APP}${route}`, {
       ...init,
-      headers: clientHeaders(jwt, "", extraHeaders, desktopUserAgent(version))
+      headers: clientHeaders(jwt, this.clientId, extraHeaders, desktopUserAgent(version))
     }, 30000, retry);
     if (!response.ok)
       throw mapUpstream(response.status, body, text.slice(0, 300));
@@ -4832,7 +4834,7 @@ async function readRemote(fetchImpl, raw, name, signal, limits) {
 async function resolvePart(fetchImpl, part, index, signal, limits) {
   const fallbackType = part.type === "image_url" || part.type === "input_image" || part.type === "image" ? "image/png" : part.mediaType ?? "application/octet-stream";
   const isImagePart = part.type === "image_url" || part.type === "input_image" || part.type === "image";
-  const source = isImagePart ? part.url : ("data" in part) && typeof part.data === "string" ? part.data : part.url ?? "";
+  const source = isImagePart ? part.url : "data" in part && typeof part.data === "string" ? part.data : part.url ?? "";
   const name = safeName(part.name, fallbackType, index);
   if (!source)
     throw new CapyError("invalid_request", "\u9644\u4EF6\u7F3A\u5C11\u5185\u5BB9\uFF08data URL / http(s) URL / base64\uFF09");
